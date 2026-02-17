@@ -26,10 +26,12 @@ public class ExpenseService {
     }
 
     public Expense createExpense(Expense expense) {
+        validateExpense(expense);
         return expenseDao.save(expense);
     }
 
     public Optional<Expense> updateExpense(Long id, Expense expense) {
+        validateExpense(expense);
         return expenseDao.update(id, expense);
     }
 
@@ -39,5 +41,20 @@ public class ExpenseService {
 
     public Map<String, Object> getExpenseSummary() {
         return expenseDao.getSummary();
+    }
+
+    private void validateExpense(Expense expense) {
+        if (expense.getTitle() == null || expense.getTitle().trim().isEmpty()) {
+            throw new IllegalArgumentException("Title is required");
+        }
+        if (expense.getAmount() == null || expense.getAmount().doubleValue() <= 0) {
+            throw new IllegalArgumentException("Amount must be a positive number");
+        }
+        if (expense.getCategory() == null || expense.getCategory().trim().isEmpty()) {
+            throw new IllegalArgumentException("Category is required");
+        }
+        if (expense.getDate() == null) {
+            throw new IllegalArgumentException("Date is required");
+        }
     }
 }

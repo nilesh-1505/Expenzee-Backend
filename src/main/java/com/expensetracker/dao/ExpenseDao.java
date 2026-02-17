@@ -77,7 +77,10 @@ public class ExpenseDao {
             return ps;
         }, keyHolder);
 
-        expense.setId(keyHolder.getKey().longValue());
+        Number generatedKey = keyHolder.getKey();
+        if (generatedKey != null) {
+            expense.setId(generatedKey.longValue());
+        }
         return findById(expense.getId()).orElse(expense);
     }
 
@@ -145,9 +148,9 @@ public class ExpenseDao {
 
         // Monthly totals (last 6 months)
         List<Map<String, Object>> monthlyTotals = jdbcTemplate.queryForList(
-                "SELECT TO_CHAR(date, 'YYYY-MM') AS month, SUM(amount) AS total " +
-                        "FROM expenses WHERE date >= CURRENT_DATE - INTERVAL '6 months' " +
-                        "GROUP BY TO_CHAR(date, 'YYYY-MM') ORDER BY month ASC");
+                "SELECT DATE_FORMAT(date, '%Y-%m') AS month, SUM(amount) AS total " +
+                        "FROM expenses WHERE date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) " +
+                        "GROUP BY DATE_FORMAT(date, '%Y-%m') ORDER BY month ASC");
         summary.put("monthlyTotals", monthlyTotals);
 
         return summary;
